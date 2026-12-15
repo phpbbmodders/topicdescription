@@ -14,6 +14,7 @@ namespace rmcgirr83\topicdescription\event;
 * @ignore
 */
 use phpbb\auth\auth;
+use phpbb\config\config;
 use phpbb\request\request;
 use phpbb\template\template;
 use phpbb\language\language;
@@ -26,8 +27,14 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 */
 class listener implements EventSubscriberInterface
 {
+	/** @var int Size of the topic_desc column (STEXT_UNI), the most that can be stored */
+	const COLUMN_MAX_CHARS = 255;
+
 	/** @var auth */
 	protected $auth;
+
+	/** @var config */
+	protected $config;
 
 	/** @var request */
 	protected $request;
@@ -45,6 +52,7 @@ class listener implements EventSubscriberInterface
 	* Constructor
 	*
 	* @param auth		$auth				Auth object
+	* @param config		$config				Config object
 	* @param request	$request			Request object
 	* @param template	$template       	Template object
 	* @param language	$language          	Language object
@@ -53,12 +61,14 @@ class listener implements EventSubscriberInterface
 	*/
 	public function __construct(
 		auth $auth,
+		config $config,
 		request $request,
 		template $template,
 		language $language,
 		user $user)
 	{
 		$this->auth = $auth;
+		$this->config = $config;
 		$this->request = $request;
 		$this->template = $template;
 		$this->language = $language;
@@ -76,6 +86,7 @@ class listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.acp_extensions_run_action_after'	=>	'acp_extensions_run_action_after',
+			'core.acp_board_config_edit_add'		=> 'acp_board_config_edit_add',
 			'core.permissions'						=> 'add_permission',
 			'core.user_setup_after'					=> 'user_setup_after',
 			'core.posting_modify_message_text'		=> 'modify_message_text',
@@ -102,6 +113,60 @@ class listener implements EventSubscriberInterface
 		{
 			$this->template->assign_var('S_BUY_ME_A_BEER_TOPICDESCRIPTION',true);
 		}
+	}
+
+	/**
+	* Add the maximum description length to ACP > Posting > Post settings
+	*
+	* @param object $event The event object
+	* @return null
+	* @access public
+	*/
+	public function acp_board_config_edit_add($event)
+	{
+		if ($event['mode'] != 'post')
+		{
+			return;
+		}
+
+		$this->language->add_lang('acp/topicdescription_acp', 'rmcgirr83/topicdescription');
+
+		$display_vars = $event['display_vars'];
+		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], [
+			'topicdescription_max_chars' => [
+				'lang'		=> 'TOPIC_DESC_MAX_CHARS',
+				'validate'	=> 'int:1:' . self::COLUMN_MAX_CHARS,
+				'type'		=> 'number:1:' . self::COLUMN_MAX_CHARS,
+				'explain'	=> true,
+			],
+		], ['after' => 'max_post_chars']);
+		$event['display_vars'] = $display_vars;
+	}
+
+	/**
+	* The maximum description length set in the ACP, kept within what the column can store
+	*
+	* @return int
+	* @access private
+	*/
+	private function get_max_chars()
+	{
+		$max_chars = (int) ($this->config['topicdescription_max_chars'] ?? 120);
+
+		return max(1, min($max_chars, self::COLUMN_MAX_CHARS));
+	}
+
+	/**
+	* Count the characters of a description as the user typed them.
+	* Request values arrive HTML-escaped (&amp; and so on), which must not count extra.
+	*
+	* @param string $topic_desc Description as returned by the request object
+	* @return int
+	* @access private
+	*/
+	private function count_typed_chars($topic_desc)
+	{
+		return utf8_strlen(htmlspecialchars_decode($topic_desc, ENT_COMPAT));
 	}
 
 	/**
@@ -139,7 +204,12 @@ class listener implements EventSubscriberInterface
 
 		if ($this->auth->acl_get('f_topic_desc', $event['forum_id']) && ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_data['post_id'])))
 		{
-			$page_data['TOPIC_DESC'] = $this->request->variable('topic_desc', $topic_desc, true);
+			$topic_desc = $this->request->variable('topic_desc', $topic_desc, true);
+			$max_chars = $this->get_max_chars();
+
+			$page_data['TOPIC_DESC'] = $topic_desc;
+			$page_data['TOPIC_DESC_MAX_CHARS'] = $max_chars;
+			$page_data['TOPIC_DESC_CHARS_LEFT'] = $max_chars - $this->count_typed_chars($topic_desc);
 			$page_data['S_DESC_TOPIC'] = true;
 		}
 
@@ -150,6 +220,15 @@ class listener implements EventSubscriberInterface
 	{
 		$topic_desc = $this->request->variable('topic_desc', '', true);
 		$error = [];
+
+		$typed_chars = $this->count_typed_chars($topic_desc);
+		$max_chars = $this->get_max_chars();
+
+		if ($typed_chars > $max_chars)
+		{
+			$error[] = $this->language->lang('TOPIC_DESC_TOO_LONG', $typed_chars, $max_chars);
+		}
+
 		/**
 		 * Replace Emojis and other 4bit UTF-8 chars not allowed by MySQL to UCR/NCR.
 		 * Using their Numeric Character Reference's Hexadecimal notation.
@@ -170,11 +249,20 @@ class listener implements EventSubscriberInterface
 				$character_list = implode('<br>', $matches[0]);
 
 				$error[] = $this->user->lang('UNSUPPORTED_CHARACTERS_TD', $character_list);
-				$event['error'] = array_merge($event['error'], $error);
 			}
 		}
 
-		if (!count($error))
+		// Escaped characters and emoji references take extra room in the column
+		if (!count($error) && utf8_strlen($topic_desc) > self::COLUMN_MAX_CHARS)
+		{
+			$error[] = $this->language->lang('TOPIC_DESC_TOO_LONG_STORED');
+		}
+
+		if (count($error))
+		{
+			$event['error'] = array_merge($event['error'], $error);
+		}
+		else
 		{
 			$event['post_data'] = array_merge($event['post_data'], [
 				'topic_desc'	=> $topic_desc,
@@ -201,7 +289,8 @@ class listener implements EventSubscriberInterface
 		$mode = $event['post_mode'];
 		$topic_desc = !empty($event['data']['topic_desc']) ? $event['data']['topic_desc'] : '';
 		$data_sql = $event['sql_data'];
-		$topic_desc = truncate_string($topic_desc, 120);
+		// Length is checked before submission; this only guards the column size
+		$topic_desc = truncate_string($topic_desc, self::COLUMN_MAX_CHARS);
 
 		if (in_array($mode, ['post', 'edit_topic', 'edit_first_post']))
 		{

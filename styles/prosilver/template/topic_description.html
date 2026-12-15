@@ -1,6 +1,11 @@
 {% if S_DESC_TOPIC %}
 		<dl style="clear: left;">
 			<dt><label for="topic_desc">{{ lang('TOPIC_DESC') }}{{ lang('COLON') }}</label></dt>
-			<dd><input type="text" name="topic_desc" id="topic_desc" size="45" maxlength="124" tabindex="2" value="{{ TOPIC_DESC }}" class="inputbox autowidth" /></dd>
+			<dd>
+				<input type="text" name="topic_desc" id="topic_desc" size="45" maxlength="{{ TOPIC_DESC_MAX_CHARS }}" tabindex="2" value="{{ TOPIC_DESC }}" class="inputbox autowidth" aria-describedby="topic_desc_chars_left" data-max-chars="{{ TOPIC_DESC_MAX_CHARS }}" data-chars-left-text="{{ lang('TOPIC_DESC_CHARS_LEFT')|e('html_attr') }}" />
+				<br /><span class="explain" id="topic_desc_chars_left">{{ lang('TOPIC_DESC_CHARS_LEFT', TOPIC_DESC_CHARS_LEFT) }}</span>
+				<span class="sr-only" id="topic_desc_chars_left_status" aria-live="polite"></span>
+			</dd>
 		</dl>
+		{% INCLUDEJS '@rmcgirr83_topicdescription/js/topic_description.js' %}
 {% endif %}
