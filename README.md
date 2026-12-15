@@ -18,6 +18,10 @@ git clone https://github.com/rmcgirr83/topicdescription.git ext/rmcgirr83/topicd
 Go to admin panel -> tab customise -> Manage extensions -> enable Topic Description
 
 
+## Settings
+
+The maximum length of a topic description is set in ACP > Posting > Post settings, under "Maximum topic description length" (default 120, at most 255). The posting form shows how many characters are left.
+
 ## Update instructions:
 1. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: disable
 2. Delete all files of the extension from ext/rmcgirr83/topicdescription
