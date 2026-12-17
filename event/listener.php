@@ -85,7 +85,6 @@ class listener implements EventSubscriberInterface
 	static public function getSubscribedEvents()
 	{
 		return array(
-			'core.acp_extensions_run_action_after'	=>	'acp_extensions_run_action_after',
 			'core.acp_board_config_edit_add'		=> 'acp_board_config_edit_add',
 			'core.permissions'						=> 'add_permission',
 			'core.user_setup_after'					=> 'user_setup_after',
@@ -99,20 +98,6 @@ class listener implements EventSubscriberInterface
 			'core.search_modify_tpl_ary'			=> 'search_modify_tpl_ary',
 			'core.mcp_view_forum_modify_topicrow'	=> 'modify_topicrow',
 		);
-	}
-
-	/* Display additional metdata in extension details
-	*
-	* @param $event			event object
-	* @param return null
-	* @access public
-	*/
-	public function acp_extensions_run_action_after($event)
-	{
-		if ($event['ext_name'] == 'rmcgirr83/topicdescription' && $event['action'] == 'details')
-		{
-			$this->template->assign_var('S_BUY_ME_A_BEER_TOPICDESCRIPTION',true);
-		}
 	}
 
 	/**
