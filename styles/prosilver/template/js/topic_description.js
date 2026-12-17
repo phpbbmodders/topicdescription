@@ -69,6 +69,17 @@
 	var titleData = document.getElementById('topic_title_chars_left_data');
 	var titleMax = titleInput ? titleInput.maxLength : -1;
 
+	// Custom Topic Title Length (vinny/customtitlelength) changes the title limit
+	// after this script has run. Use its limit, and leave the counting to it when
+	// its own counter is turned on, so only one counter shows.
+	var customLength = titleInput && titleInput.form ? titleInput.form.querySelector('[data-customtitlelength-max]') : null;
+
+	if (customLength) {
+		titleMax = customLength.getAttribute('data-customtitlelength-counter') === '1'
+			? -1
+			: parseInt(customLength.getAttribute('data-customtitlelength-max'), 10);
+	}
+
 	if (titleInput && titleData && titleMax > 0) {
 		var titleCounter = document.createElement('span');
 		var titleStatus = document.createElement('span');
