@@ -4,6 +4,16 @@ Add the possibility of being able to describe topics, in posting page. Based on 
 
 [![Build Status](https://github.com/rmcgirr83/topicdescription/workflows/Tests/badge.svg)](https://github.com/rmcgirr83/topicdescription/actions)
 
+## Screenshots
+
+<a href="docs/images/screenshots/topicdescription-topic-list.png"><img src="docs/images/screenshots/topicdescription-topic-list.png" alt="A forum's topic list with a short description under each topic title" width="640" height="86"></a>
+
+<a href="docs/images/screenshots/topicdescription-counter.png"><img src="docs/images/screenshots/topicdescription-counter.png" alt="The new topic form with characters-left counters under the subject and the topic description" width="640" height="64"></a>
+
+<a href="docs/images/screenshots/topicdescription-acp-setting.png"><img src="docs/images/screenshots/topicdescription-acp-setting.png" alt="The topic description settings in ACP Post settings" width="640" height="582"></a>
+
+More, with captions: [all screenshots](docs/images/screenshots/README.md).
+
 ## Installation
 
 ### 1. clone
