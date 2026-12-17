@@ -1,6 +1,6 @@
 services:
-    rmcgirr83.topicdescription.listener:
-        class: rmcgirr83\topicdescription\event\listener
+    phpbbmodders.topicdescription.listener:
+        class: phpbbmodders\topicdescription\event\listener
         arguments:
             - '@auth'
             - '@config'

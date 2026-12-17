@@ -2,7 +2,7 @@
 
 Add the possibility of being able to describe topics, in posting page. Based on permissions per forum.  Descriptions are displayed in viewtopic, viewforum, search results (only display results as topic) and MCP forum.  Based on the 3.0 Mod of the same name.
 
-[![Build Status](https://github.com/rmcgirr83/topicdescription/workflows/Tests/badge.svg)](https://github.com/rmcgirr83/topicdescription/actions)
+[![Tests](https://github.com/phpbbmodders/topicdescription/actions/workflows/tests.yml/badge.svg)](https://github.com/phpbbmodders/topicdescription/actions/workflows/tests.yml)
 
 ## Screenshots
 
@@ -17,11 +17,11 @@ More, with captions: [all screenshots](docs/images/screenshots/README.md).
 ## Installation
 
 ### 1. clone
-Clone (or download and move) the repository into the folder ext/rmcgirr83/topicdescription:
+Clone (or download and move) the repository into the folder ext/phpbbmodders/topicdescription:
 
 ```
 cd phpBB3
-git clone https://github.com/rmcgirr83/topicdescription.git ext/rmcgirr83/topicdescription/
+git clone https://github.com/phpbbmodders/topicdescription.git ext/phpbbmodders/topicdescription/
 ```
 
 ### 2. activate
@@ -42,6 +42,15 @@ The posting form also shows how many characters are left for the topic title, fo
 
 ## Update instructions:
 1. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: disable
-2. Delete all files of the extension from ext/rmcgirr83/topicdescription
+2. Delete all files of the extension from ext/phpbbmodders/topicdescription
 3. Upload all the new files to the same location
 4. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: enable
+
+## Upgrading from `rmcgirr83/topicdescription`
+
+Topic Description used to install as `rmcgirr83/topicdescription`. Its settings, permission and topic descriptions carry over:
+
+1. Back up the board and database.
+2. In Admin Control Panel > Customise > Manage extensions, disable the old Topic Description. Do not delete its data.
+3. Upload this version to `ext/phpbbmodders/topicdescription` and enable it. It refuses to enable while the old one is enabled.
+4. Delete the `ext/rmcgirr83/topicdescription` folder and purge the cache.

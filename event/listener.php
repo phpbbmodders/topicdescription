@@ -8,7 +8,7 @@
 *
 */
 
-namespace rmcgirr83\topicdescription\event;
+namespace phpbbmodders\topicdescription\event;
 
 /**
 * @ignore
@@ -114,7 +114,7 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$this->language->add_lang('acp/topicdescription_acp', 'rmcgirr83/topicdescription');
+		$this->language->add_lang('acp/topicdescription_acp', 'phpbbmodders/topicdescription');
 
 		$display_vars = $event['display_vars'];
 		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], [
@@ -212,7 +212,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function user_setup_after($event)
 	{
-		$this->language->add_lang('common', 'rmcgirr83/topicdescription');
+		$this->language->add_lang('common', 'phpbbmodders/topicdescription');
 	}
 
 	public function topic_data_topic_desc($event)

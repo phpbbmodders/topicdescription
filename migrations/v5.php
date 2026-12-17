@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\topicdescription\migrations;
+namespace phpbbmodders\topicdescription\migrations;
 
 /**
 * Adds the setting that makes a topic description required.
@@ -22,7 +22,7 @@ class v5 extends \phpbb\db\migration\migration
 
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\topicdescription\migrations\v4'];
+		return ['\phpbbmodders\topicdescription\migrations\v4'];
 	}
 
 	public function update_data()

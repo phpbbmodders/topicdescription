@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\topicdescription\migrations;
+namespace phpbbmodders\topicdescription\migrations;
 
 /**
 * Adds the configurable maximum topic description length.
@@ -22,7 +22,7 @@ class v4 extends \phpbb\db\migration\migration
 
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\topicdescription\migrations\v3'];
+		return ['\phpbbmodders\topicdescription\migrations\v3'];
 	}
 
 	public function update_data()

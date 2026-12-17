@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\topicdescription\migrations;
+namespace phpbbmodders\topicdescription\migrations;
 
 class v1 extends \phpbb\db\migration\migration
 {
