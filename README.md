@@ -26,6 +26,10 @@ Who can add a description is set per forum by the **Can describe topics** forum 
 
 The maximum length of a topic description is set in ACP > Posting > Post settings, under "Maximum topic description length" (default 120, at most 255). The posting form shows how many characters are left.
 
+To make a description required for new topics and edited first posts, set "Require a topic description" to Yes in the same place. It is off by default, and only applies to users with the **Can describe topics** permission in that forum.
+
+The posting form also shows how many characters are left for the topic title, for everyone who writes one.
+
 ## Update instructions:
 1. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: disable
 2. Delete all files of the extension from ext/rmcgirr83/topicdescription
