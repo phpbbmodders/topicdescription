@@ -5,31 +5,51 @@
  * @license GNU General Public License, version 2 (GPL-2.0)
  */
 
-namespace rmcgirr83\topicdescription;
+namespace phpbbmodders\topicdescription;
 
+/**
+ * Topic Description extension base
+ *
+ * Handles the switch from the old "rmcgirr83/topicdescription" package name:
+ * an existing install's migration history is moved over to the new name when
+ * this extension is enabled, so nothing is installed twice and no settings,
+ * permissions or descriptions are lost.
+ */
 class ext extends \phpbb\extension\base
 {
+	/** Package name this extension used before the rename */
+	const OLD_EXT_NAME = 'rmcgirr83/topicdescription';
+
+	/** PHP namespace prefix used before the rename */
+	const OLD_NAMESPACE = '\\rmcgirr83\\topicdescription\\';
+
+	/** PHP namespace prefix used now */
+	const NEW_NAMESPACE = '\\phpbbmodders\\topicdescription\\';
+
 	/**
-	 * Check whether the extension can be enabled.
-	 * The current phpBB and PHP version should meet or
-	 * exceed the minimum version required by this extension:
+	 * Refuse to enable below the minimum phpBB and PHP versions, or while the
+	 * old copy is still enabled.
 	 *
-	 * @return bool|array
-	 * @access public
+	 * @return bool|string True if enableable, otherwise the reason
 	 */
 	public function is_enableable()
 	{
-		$enableable = $this->check_phpbb_version() && $this->check_php_version();
+		$language = $this->container->get('language');
+		$language->add_lang('topicdescription_install', 'phpbbmodders/topicdescription');
 
-		if (!$enableable)
+		if (!$this->check_phpbb_version() || !$this->check_php_version())
 		{
-			$language = $this->container->get('language');
-			$language->add_lang('topicdescription_install', 'rmcgirr83/topicdescription');
-
 			return $language->lang('TOPICDESCRIPTION_NOT_ENABLEABLE');
 		}
 
-		return $enableable;
+		// Both copies would run at once, and the old one's data can't be
+		// moved while it's in use
+		if ($this->container->get('ext.manager')->is_enabled(self::OLD_EXT_NAME))
+		{
+			return $language->lang('TOPICDESCRIPTION_DISABLE_OLD', self::OLD_EXT_NAME);
+		}
+
+		return true;
 	}
 
 	/**
@@ -50,5 +70,100 @@ class ext extends \phpbb\extension\base
 	protected function check_php_version()
 	{
 		return PHP_VERSION_ID >= 80100;
+	}
+
+	/**
+	 * Move an old install's migration history to the new name, then enable as usual.
+	 *
+	 * @param mixed $old_state State returned by previous call of this method
+	 * @return bool|string
+	 */
+	public function enable_step($old_state)
+	{
+		if ($old_state === false)
+		{
+			$this->move_old_install();
+
+			// The migrator loaded its state before this ran; reload it so the
+			// moved migration history counts as already installed.
+			$this->migrator->load_migration_state();
+		}
+
+		return parent::enable_step($old_state);
+	}
+
+	/**
+	 * Rewrite what the database stores under the old name.
+	 *
+	 * Settings, the permission and topic descriptions are stored under names
+	 * that don't include the vendor, so only the migration history and the
+	 * old extension's record change. Rows are filtered in PHP rather than
+	 * with LIKE, because namespace backslashes and underscores are special
+	 * characters in LIKE patterns on some databases. The table is small.
+	 */
+	protected function move_old_install()
+	{
+		$db = $this->container->get('dbal.conn');
+		$prefix = $this->container->getParameter('core.table_prefix');
+
+		$db->sql_transaction('begin');
+
+		// Migration history, including each migration's dependency list
+		$result = $db->sql_query('SELECT migration_name, migration_depends_on FROM ' . $prefix . 'migrations');
+		$rows = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		foreach ($rows as $row)
+		{
+			// Other extensions' migrations may depend on ours, so their
+			// dependency lists are rewritten too, not just our own rows
+			$old_depends_on = unserialize($row['migration_depends_on'], ['allowed_classes' => false]);
+			$old_depends_on = is_array($old_depends_on) ? $old_depends_on : [];
+			$depends_on = array_map([$this, 'new_class_name'], $old_depends_on);
+			$name = $this->new_class_name($row['migration_name']);
+
+			if ($name === $row['migration_name'] && $depends_on === $old_depends_on)
+			{
+				continue;
+			}
+
+			$db->sql_query('UPDATE ' . $prefix . 'migrations SET ' . $db->sql_build_array('UPDATE', [
+				'migration_name'		=> $name,
+				'migration_depends_on'	=> serialize($depends_on),
+			]) . " WHERE migration_name = '" . $db->sql_escape($row['migration_name']) . "'");
+		}
+
+		// The old extension's own record (only once it's disabled)
+		$db->sql_query('DELETE FROM ' . $prefix . "ext
+			WHERE ext_name = '" . $db->sql_escape(self::OLD_EXT_NAME) . "'
+				AND ext_active = 0");
+
+		$db->sql_transaction('commit');
+	}
+
+	/**
+	 * Map an old fully qualified class name to the new namespace.
+	 *
+	 * @param string $class_name Class name, possibly under the old namespace
+	 * @return string
+	 */
+	protected function new_class_name($class_name)
+	{
+		if (!is_string($class_name))
+		{
+			return $class_name;
+		}
+
+		// Class names may be stored with or without the leading backslash
+		foreach ([self::OLD_NAMESPACE, ltrim(self::OLD_NAMESPACE, '\\')] as $old)
+		{
+			if (strpos($class_name, $old) === 0)
+			{
+				$new = ($old === self::OLD_NAMESPACE) ? self::NEW_NAMESPACE : ltrim(self::NEW_NAMESPACE, '\\');
+				return $new . substr($class_name, strlen($old));
+			}
+		}
+
+		return $class_name;
 	}
 }

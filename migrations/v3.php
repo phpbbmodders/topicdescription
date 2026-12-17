@@ -7,13 +7,13 @@
 *
 */
 
-namespace rmcgirr83\topicdescription\migrations;
+namespace phpbbmodders\topicdescription\migrations;
 
 class v3 extends \phpbb\db\migration\migration
 {
 	static public function depends_on()
 	{
-		return array('\rmcgirr83\topicdescription\migrations\v2');
+		return array('\phpbbmodders\topicdescription\migrations\v2');
 	}
 
 	public function update_schema()
