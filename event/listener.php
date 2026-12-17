@@ -190,6 +190,21 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
+	* Whether this posting page shows the description field to the poster
+	*
+	* @param string	$mode		Posting mode
+	* @param array	$post_data	Post data from posting.php
+	* @param int	$post_id	ID of the post being edited
+	* @param int	$forum_id	ID of the forum
+	* @return bool
+	* @access private
+	*/
+	private function can_describe($mode, $post_data, $post_id, $forum_id)
+	{
+		return $this->is_topic_post($mode, $post_data, $post_id) && $this->auth->acl_get('f_topic_desc', $forum_id);
+	}
+
+	/**
 	* Add administrative permissions to manage forums
 	*
 	* @param object $event The event object
@@ -243,6 +258,17 @@ class listener implements EventSubscriberInterface
 
 	public function topic_desc_add_to_post_data($event)
 	{
+		// Without the field on the form, keep the topic's current description instead of
+		// reading an empty one from the request (that erased it on a moderator's edit)
+		if (!$this->can_describe($event['mode'], $event['post_data'], $event['post_id'], $event['forum_id']))
+		{
+			$event['post_data'] = array_merge($event['post_data'], [
+				'topic_desc'	=> $event['post_data']['topic_desc'] ?? '',
+			]);
+
+			return;
+		}
+
 		$topic_desc = $this->request->variable('topic_desc', '', true);
 		$error = [];
 
@@ -254,11 +280,9 @@ class listener implements EventSubscriberInterface
 			$error[] = $this->language->lang('TOPIC_DESC_TOO_LONG', $typed_chars, $max_chars);
 		}
 
-		// Only posters who see the field can be asked to fill it in. Checked on submit only, like an empty topic title.
+		// Checked on submit only, like an empty topic title. Posters without the field returned above.
 		if (!empty($this->config['topicdescription_required'])
 			&& $event['submit']
-			&& $this->is_topic_post($event['mode'], $event['post_data'], $event['post_id'])
-			&& $this->auth->acl_get('f_topic_desc', $event['forum_id'])
 			&& utf8_clean_string(htmlspecialchars_decode($topic_desc, ENT_COMPAT)) === '')
 		{
 			$error[] = $this->language->lang('TOPIC_DESC_EMPTY');
@@ -314,8 +338,11 @@ class listener implements EventSubscriberInterface
 
 	public function modify_message_text($event)
 	{
-		$event['post_data'] = array_merge($event['post_data'], [
-			'topic_desc'	=> $this->request->variable('topic_desc', '', true),
+		$post_data = $event['post_data'];
+		$can_describe = $this->can_describe($event['mode'], $post_data, $event['post_id'], $event['forum_id']);
+
+		$event['post_data'] = array_merge($post_data, [
+			'topic_desc'	=> $can_describe ? $this->request->variable('topic_desc', '', true) : ($post_data['topic_desc'] ?? ''),
 		]);
 	}
 
