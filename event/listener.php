@@ -116,7 +116,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	* Add the maximum description length to ACP > Posting > Post settings
+	* Add the maximum description length and the required setting to ACP > Posting > Post settings
 	*
 	* @param object $event The event object
 	* @return null
@@ -137,6 +137,12 @@ class listener implements EventSubscriberInterface
 				'lang'		=> 'TOPIC_DESC_MAX_CHARS',
 				'validate'	=> 'int:1:' . self::COLUMN_MAX_CHARS,
 				'type'		=> 'number:1:' . self::COLUMN_MAX_CHARS,
+				'explain'	=> true,
+			],
+			'topicdescription_required' => [
+				'lang'		=> 'TOPIC_DESC_REQUIRED',
+				'validate'	=> 'bool',
+				'type'		=> 'radio:yes_no',
 				'explain'	=> true,
 			],
 		], ['after' => 'max_post_chars']);
@@ -167,6 +173,35 @@ class listener implements EventSubscriberInterface
 	private function count_typed_chars($topic_desc)
 	{
 		return utf8_strlen(htmlspecialchars_decode($topic_desc, ENT_COMPAT));
+	}
+
+	/**
+	* Whether the posting page is for a topic's title: a new topic, or an edit of its first post
+	*
+	* @param string	$mode		Posting mode
+	* @param array	$post_data	Post data from posting.php
+	* @param int	$post_id	ID of the post being edited
+	* @return bool
+	* @access private
+	*/
+	private function is_topic_post($mode, $post_data, $post_id)
+	{
+		return $mode == 'post' || ($mode == 'edit' && (int) $post_data['topic_first_post_id'] == (int) $post_id);
+	}
+
+	/**
+	* Whether this posting page shows the description field to the poster
+	*
+	* @param string	$mode		Posting mode
+	* @param array	$post_data	Post data from posting.php
+	* @param int	$post_id	ID of the post being edited
+	* @param int	$forum_id	ID of the forum
+	* @return bool
+	* @access private
+	*/
+	private function can_describe($mode, $post_data, $post_id, $forum_id)
+	{
+		return $this->is_topic_post($mode, $post_data, $post_id) && $this->auth->acl_get('f_topic_desc', $forum_id);
 	}
 
 	/**
@@ -201,8 +236,12 @@ class listener implements EventSubscriberInterface
 		$post_data = $event['post_data'];
 		$page_data = $event['page_data'];
 		$topic_desc = (!empty($post_data['topic_desc'])) ? $post_data['topic_desc'] : '';
+		$is_topic_post = $this->is_topic_post($mode, $post_data, $post_data['post_id'] ?? 0);
 
-		if ($this->auth->acl_get('f_topic_desc', $event['forum_id']) && ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_data['post_id'])))
+		// The title counter is for everyone who sets a topic title, with or without the description permission
+		$page_data['S_TOPIC_TITLE_COUNTER'] = $is_topic_post;
+
+		if ($is_topic_post && $this->auth->acl_get('f_topic_desc', $event['forum_id']))
 		{
 			$topic_desc = $this->request->variable('topic_desc', $topic_desc, true);
 			$max_chars = $this->get_max_chars();
@@ -211,6 +250,7 @@ class listener implements EventSubscriberInterface
 			$page_data['TOPIC_DESC_MAX_CHARS'] = $max_chars;
 			$page_data['TOPIC_DESC_CHARS_LEFT'] = $max_chars - $this->count_typed_chars($topic_desc);
 			$page_data['S_DESC_TOPIC'] = true;
+			$page_data['S_TOPIC_DESC_REQUIRED'] = !empty($this->config['topicdescription_required']);
 		}
 
 		$event['page_data']	= $page_data;
@@ -218,6 +258,17 @@ class listener implements EventSubscriberInterface
 
 	public function topic_desc_add_to_post_data($event)
 	{
+		// Without the field on the form, keep the topic's current description instead of
+		// reading an empty one from the request (that erased it on a moderator's edit)
+		if (!$this->can_describe($event['mode'], $event['post_data'], $event['post_id'], $event['forum_id']))
+		{
+			$event['post_data'] = array_merge($event['post_data'], [
+				'topic_desc'	=> $event['post_data']['topic_desc'] ?? '',
+			]);
+
+			return;
+		}
+
 		$topic_desc = $this->request->variable('topic_desc', '', true);
 		$error = [];
 
@@ -227,6 +278,14 @@ class listener implements EventSubscriberInterface
 		if ($typed_chars > $max_chars)
 		{
 			$error[] = $this->language->lang('TOPIC_DESC_TOO_LONG', $typed_chars, $max_chars);
+		}
+
+		// Checked on submit only, like an empty topic title. Posters without the field returned above.
+		if (!empty($this->config['topicdescription_required'])
+			&& $event['submit']
+			&& utf8_clean_string(htmlspecialchars_decode($topic_desc, ENT_COMPAT)) === '')
+		{
+			$error[] = $this->language->lang('TOPIC_DESC_EMPTY');
 		}
 
 		/**
@@ -279,8 +338,11 @@ class listener implements EventSubscriberInterface
 
 	public function modify_message_text($event)
 	{
-		$event['post_data'] = array_merge($event['post_data'], [
-			'topic_desc'	=> $this->request->variable('topic_desc', '', true),
+		$post_data = $event['post_data'];
+		$can_describe = $this->can_describe($event['mode'], $post_data, $event['post_id'], $event['forum_id']);
+
+		$event['post_data'] = array_merge($post_data, [
+			'topic_desc'	=> $can_describe ? $this->request->variable('topic_desc', '', true) : ($post_data['topic_desc'] ?? ''),
 		]);
 	}
 

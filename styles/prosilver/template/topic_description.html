@@ -1,11 +1,16 @@
+{% if S_TOPIC_TITLE_COUNTER %}
+		<span id="topic_title_chars_left_data" data-chars-left-text="{{ lang('TOPIC_TITLE_CHARS_LEFT')|e('html_attr') }}" hidden></span>
+{% endif %}
 {% if S_DESC_TOPIC %}
 		<dl style="clear: left;">
 			<dt><label for="topic_desc">{{ lang('TOPIC_DESC') }}{{ lang('COLON') }}</label></dt>
 			<dd>
-				<input type="text" name="topic_desc" id="topic_desc" size="45" maxlength="{{ TOPIC_DESC_MAX_CHARS }}" tabindex="2" value="{{ TOPIC_DESC }}" class="inputbox autowidth" aria-describedby="topic_desc_chars_left" data-max-chars="{{ TOPIC_DESC_MAX_CHARS }}" data-chars-left-text="{{ lang('TOPIC_DESC_CHARS_LEFT')|e('html_attr') }}" />
+				<input type="text" name="topic_desc" id="topic_desc" size="45" maxlength="{{ TOPIC_DESC_MAX_CHARS }}" tabindex="2" value="{{ TOPIC_DESC }}" class="inputbox autowidth" aria-describedby="topic_desc_chars_left"{% if S_TOPIC_DESC_REQUIRED %} aria-required="true"{% endif %} data-max-chars="{{ TOPIC_DESC_MAX_CHARS }}" data-chars-left-text="{{ lang('TOPIC_DESC_CHARS_LEFT')|e('html_attr') }}" />
 				<br /><span class="explain" id="topic_desc_chars_left">{{ lang('TOPIC_DESC_CHARS_LEFT', TOPIC_DESC_CHARS_LEFT) }}</span>
 				<span class="sr-only" id="topic_desc_chars_left_status" aria-live="polite"></span>
 			</dd>
 		</dl>
+{% endif %}
+{% if S_TOPIC_TITLE_COUNTER %}
 		{% INCLUDEJS '@rmcgirr83_topicdescription/js/topic_description.js' %}
 {% endif %}
