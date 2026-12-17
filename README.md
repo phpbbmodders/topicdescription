@@ -18,6 +18,10 @@ git clone https://github.com/rmcgirr83/topicdescription.git ext/rmcgirr83/topicd
 Go to admin panel -> tab customise -> Manage extensions -> enable Topic Description
 
 
+## Permissions
+
+Who can add a description is set per forum by the **Can describe topics** forum permission, on the **Post** tab of ACP > Permissions > Forum based permissions > Forum permissions. The Full Access, Standard Access and Standard Access + Polls forum roles get it when the extension is installed. Groups using other roles, or custom permissions, need it set to Yes before the description field shows on the posting page.
+
 ## Settings
 
 The maximum length of a topic description is set in ACP > Posting > Post settings, under "Maximum topic description length" (default 120, at most 255). The posting form shows how many characters are left.
