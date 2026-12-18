@@ -40,6 +40,10 @@ To make a description required for new topics and edited first posts, set "Requi
 
 The posting form also shows how many characters are left for the topic title, for everyone who writes one.
 
+## Compatibility
+
+Works with [Custom Topic Title Length](https://github.com/vinny/phpbb-customtitlelength) by vinny. With both installed, the title's "Characters left" counter uses that extension's title limit. When that extension's own counter is turned on, Topic Description does not add a second one. Tested together on phpBB 3.3.20.
+
 ## Update instructions:
 1. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: disable
 2. Delete all files of the extension from ext/phpbbmodders/topicdescription
