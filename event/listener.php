@@ -1,12 +1,13 @@
 <?php
 /**
-*
-* @package Topic description
-* @copyright (c) 2016 RMcGirr83
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
-*
-*
-*/
+ *
+ * Topic Description extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2016 RMcGirr83
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\topicdescription\event;
 
@@ -18,7 +19,6 @@ use phpbb\config\config;
 use phpbb\request\request;
 use phpbb\template\template;
 use phpbb\language\language;
-use phpbb\user;
 use s9e\TextFormatter\Configurator;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -45,8 +45,11 @@ class listener implements EventSubscriberInterface
 	/** @var language */
 	protected $language;
 
-	/** @var user */
-	protected $user;
+	/** @var \s9e\TextFormatter\Parser|null Autolink parser, built on first use */
+	protected $autolink_parser;
+
+	/** @var \s9e\TextFormatter\Renderer|null Renderer for the autolink parser's output */
+	protected $autolink_renderer;
 
 	/**
 	* Constructor
@@ -56,7 +59,6 @@ class listener implements EventSubscriberInterface
 	* @param request	$request			Request object
 	* @param template	$template       	Template object
 	* @param language	$language          	Language object
-	* @param user		$user				User object
 	* @access public
 	*/
 	public function __construct(
@@ -64,15 +66,13 @@ class listener implements EventSubscriberInterface
 		config $config,
 		request $request,
 		template $template,
-		language $language,
-		user $user)
+		language $language)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
 		$this->request = $request;
 		$this->template = $template;
 		$this->language = $language;
-		$this->user = $user;
 	}
 
 	/**
@@ -292,7 +292,7 @@ class listener implements EventSubscriberInterface
 			{
 				$character_list = implode('<br>', $matches[0]);
 
-				$error[] = $this->user->lang('UNSUPPORTED_CHARACTERS_TD', $character_list);
+				$error[] = $this->language->lang('UNSUPPORTED_CHARACTERS_TD', $character_list);
 			}
 		}
 
@@ -350,7 +350,11 @@ class listener implements EventSubscriberInterface
 	public function topic_desc_add_viewtopic($event)
 	{
 		$topic_data = $event['topic_data'];
-		$this->template->assign_var('TOPIC_DESC',$this->make_link($topic_data['topic_desc']));
+
+		if (!empty($topic_data['topic_desc']))
+		{
+			$this->template->assign_var('TOPIC_DESC', $this->make_link($topic_data['topic_desc']));
+		}
 	}
 
 	public function modify_topicrow($event)
@@ -377,16 +381,30 @@ class listener implements EventSubscriberInterface
 		}
 	}
 
+	/**
+	* Censor a stored description and turn its web addresses into links
+	*
+	* The parser is built once per request and reused for every topic row, because
+	* building it compiles a new parser and renderer each time.
+	*
+	* @param string $text Description as stored (HTML-escaped)
+	* @return string HTML
+	* @access private
+	*/
 	private function make_link($text)
 	{
+		if ($this->autolink_parser === null)
+		{
 			$configurator = new Configurator;
 			$configurator->Autolink->matchWww = true;
 
-			// Get an instance of the parser and the renderer
-			extract($configurator->finalize());
-			$text = censor_text($text);
-			$xml  = $parser->parse($text);
-			$html = $renderer->render($xml);
-			return $html;
+			$finalized = $configurator->finalize();
+			$this->autolink_parser = $finalized['parser'];
+			$this->autolink_renderer = $finalized['renderer'];
+		}
+
+		$xml = $this->autolink_parser->parse(censor_text($text));
+
+		return $this->autolink_renderer->render($xml);
 	}
 }

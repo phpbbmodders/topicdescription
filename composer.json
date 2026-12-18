@@ -1,14 +1,29 @@
 {
     "name": "phpbbmodders/topicdescription",
     "type": "phpbb-extension",
-    "description": "Add the possibility of being able to describe topics, in posting page. Based on permissions per forum.  Descriptions are displayed in viewtopic, viewforum, search results (only display results as topic) and MCP forum.",
+    "description": "Lets members add a short description to a topic, shown under its title in topic lists, search results and the topic itself.",
+    "homepage": "https://www.phpbbmodders.com/",
     "version": "1.2.0-dev",
     "time": "2023-11-23",
+    "keywords": [
+        "phpbb",
+        "extension",
+        "topic",
+        "topic description",
+        "posting"
+    ],
     "license": "GPL-2.0-only",
     "authors": [
         {
+            "name": "phpBB Modders",
+            "email": "board@phpbbmodders.com",
+            "homepage": "https://www.phpbbmodders.com/",
+            "role": "Extension Developer"
+        },
+        {
             "name": "Richard McGirr",
-            "role": "Developer"
+            "homepage": "https://www.phpbb.com/customise/db/author/rmcgirr83/contributions",
+            "role": "Past Developer"
         }
     ],
     "require": {

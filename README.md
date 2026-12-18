@@ -1,8 +1,16 @@
-# ![Topic Description](https://imattpro.github.io/logo/search.png "Topic Description") Topic Description for phpBB3
+# Topic Description
 
-Add the possibility of being able to describe topics, in posting page. Based on permissions per forum.  Descriptions are displayed in viewtopic, viewforum, search results (only display results as topic) and MCP forum.  Based on the 3.0 Mod of the same name.
+[![Tests](https://github.com/phpbbmodders/topicdescription/actions/workflows/tests.yml/badge.svg)](https://github.com/phpbbmodders/topicdescription/actions/workflows/tests.yml) [![Lint](https://github.com/phpbbmodders/topicdescription/actions/workflows/lint.yml/badge.svg)](https://github.com/phpbbmodders/topicdescription/actions/workflows/lint.yml)
 
-[![Tests](https://github.com/phpbbmodders/topicdescription/actions/workflows/tests.yml/badge.svg)](https://github.com/phpbbmodders/topicdescription/actions/workflows/tests.yml)
+Lets members add a short description to a topic, shown under its title in topic lists, search results and the topic itself.
+
+## Features
+
+- A description field on the posting page when starting a topic or editing its first post.
+- The description shows under the topic title in forum topic lists, the topic page, search results shown as topics, and the MCP forum view.
+- A per-forum **Can describe topics** permission decides who can add one.
+- A maximum length and an optional "required" setting in ACP Post settings.
+- Characters-left counters on the posting page for the description and the topic title.
 
 ## Screenshots
 
@@ -14,19 +22,19 @@ Add the possibility of being able to describe topics, in posting page. Based on 
 
 More, with captions: [all screenshots](docs/images/screenshots/README.md).
 
+## Requirements
+
+- phpBB 3.3.19 or later
+- PHP 8.1 or later
+
 ## Installation
 
-### 1. clone
-Clone (or download and move) the repository into the folder ext/phpbbmodders/topicdescription:
-
-```
-cd phpBB3
-git clone https://github.com/phpbbmodders/topicdescription.git ext/phpbbmodders/topicdescription/
-```
-
-### 2. activate
-Go to admin panel -> tab customise -> Manage extensions -> enable Topic Description
-
+1. Download the extension and copy it to `ext/phpbbmodders/topicdescription/`, or clone it there:
+   ```
+   git clone https://github.com/phpbbmodders/topicdescription.git ext/phpbbmodders/topicdescription/
+   ```
+2. Enable **Topic Description** in **ACP → Customise → Manage extensions**.
+3. Give the **Can describe topics** permission where it's needed (see [Permissions](#permissions)).
 
 ## Permissions
 
@@ -44,13 +52,14 @@ The posting form also shows how many characters are left for the topic title, fo
 
 Works with [Custom Topic Title Length](https://github.com/vinny/phpbb-customtitlelength) by vinny. With both installed, the title's "Characters left" counter uses that extension's title limit. When that extension's own counter is turned on, Topic Description does not add a second one. Tested together on phpBB 3.3.20.
 
-## Update instructions:
-1. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: disable
-2. Delete all files of the extension from ext/phpbbmodders/topicdescription
-3. Upload all the new files to the same location
-4. Go to your phpBB-Board > Admin Control Panel > Customise > Manage extensions > Topic Description: enable
+## Updating
 
-## Upgrading from `rmcgirr83/topicdescription`
+1. Disable **Topic Description** in **ACP → Customise → Manage extensions**.
+2. Delete the extension's files from `ext/phpbbmodders/topicdescription/`.
+3. Upload the new files to the same place.
+4. Enable the extension again.
+
+### Upgrading from `rmcgirr83/topicdescription`
 
 Topic Description used to install as `rmcgirr83/topicdescription`. Its settings, permission and topic descriptions carry over:
 
@@ -58,3 +67,22 @@ Topic Description used to install as `rmcgirr83/topicdescription`. Its settings,
 2. In Admin Control Panel > Customise > Manage extensions, disable the old Topic Description. Do not delete its data.
 3. Upload this version to `ext/phpbbmodders/topicdescription` and enable it. It refuses to enable while the old one is enabled.
 4. Delete the `ext/rmcgirr83/topicdescription` folder and purge the cache.
+
+## Contributing
+
+Contributions are welcome!
+
+- **Bug reports**: [Open an issue](https://github.com/phpbbmodders/topicdescription/issues).
+- **Everything else** (questions, feature requests, ideas, general discussion): [Use Discussions](https://github.com/orgs/phpbbmodders/discussions), or the [community forum](https://www.phpbbmodders.com/community/).
+- Pull requests are welcome for bug fixes or discussed features.
+
+## Acknowledgments
+
+- Original extension by Rich McGirr ([RMcGirr83](https://github.com/rmcgirr83)), based on the phpBB 3.0 MOD of the same name.
+- Code review, bug fixes, and documentation assisted by [Claude](https://www.anthropic.com/claude).
+
+## License
+
+This extension is licensed under the **GNU General Public License v2.0**.
+
+See [license.txt](license.txt) for more information.
