@@ -1,11 +1,12 @@
 <?php
 /**
-*
-* @package Topic description
-* @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-*/
+ *
+ * Topic Description extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\topicdescription\migrations;
 
