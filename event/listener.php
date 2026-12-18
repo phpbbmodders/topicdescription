@@ -19,7 +19,6 @@ use phpbb\config\config;
 use phpbb\request\request;
 use phpbb\template\template;
 use phpbb\language\language;
-use s9e\TextFormatter\Configurator;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -44,12 +43,6 @@ class listener implements EventSubscriberInterface
 
 	/** @var language */
 	protected $language;
-
-	/** @var \s9e\TextFormatter\Parser|null Autolink parser, built on first use */
-	protected $autolink_parser;
-
-	/** @var \s9e\TextFormatter\Renderer|null Renderer for the autolink parser's output */
-	protected $autolink_renderer;
 
 	/**
 	* Constructor
@@ -384,8 +377,8 @@ class listener implements EventSubscriberInterface
 	/**
 	* Censor a stored description and turn its web addresses into links
 	*
-	* The parser is built once per request and reused for every topic row, because
-	* building it compiles a new parser and renderer each time.
+	* The description is stored HTML-escaped, which is the input phpBB's
+	* make_clickable() expects, so it is shown escaped once, as typed.
 	*
 	* @param string $text Description as stored (HTML-escaped)
 	* @return string HTML
@@ -393,18 +386,6 @@ class listener implements EventSubscriberInterface
 	*/
 	private function make_link($text)
 	{
-		if ($this->autolink_parser === null)
-		{
-			$configurator = new Configurator;
-			$configurator->Autolink->matchWww = true;
-
-			$finalized = $configurator->finalize();
-			$this->autolink_parser = $finalized['parser'];
-			$this->autolink_renderer = $finalized['renderer'];
-		}
-
-		$xml = $this->autolink_parser->parse(censor_text($text));
-
-		return $this->autolink_renderer->render($xml);
+		return make_clickable(censor_text($text));
 	}
 }
