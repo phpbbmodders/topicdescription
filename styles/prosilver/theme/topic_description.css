@@ -1,0 +1,14 @@
+/* Topic description: "used / max" counters shown beside the title and description fields */
+.topic-desc-counter {
+	display: inline-block;
+	margin-left: 6px;
+	font-size: 0.9em;
+	color: #536482;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.topic-desc-counter-limit {
+	color: #bc2a4d;
+	font-weight: bold;
+}

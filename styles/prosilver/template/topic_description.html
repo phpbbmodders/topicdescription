@@ -1,13 +1,14 @@
 {% if S_TOPIC_TITLE_COUNTER %}
-		<span id="topic_title_chars_left_data" data-chars-left-text="{{ lang('TOPIC_TITLE_CHARS_LEFT')|e('html_attr') }}" hidden></span>
+		<span id="topic_chars_counter_data" data-count-text="{{ lang('TOPIC_CHARS_COUNT')|e('html_attr') }}" data-used-text="{{ lang('TOPIC_CHARS_USED')|e('html_attr') }}" hidden></span>
+		{% INCLUDECSS '@phpbbmodders_topicdescription/topic_description.css' %}
 {% endif %}
 {% if S_DESC_TOPIC %}
 		<dl style="clear: left;">
 			<dt><label for="topic_desc">{{ lang('TOPIC_DESC') }}{{ lang('COLON') }}</label></dt>
 			<dd>
-				<input type="text" name="topic_desc" id="topic_desc" size="45" maxlength="{{ TOPIC_DESC_MAX_CHARS }}" tabindex="2" value="{{ TOPIC_DESC }}" class="inputbox autowidth" aria-describedby="topic_desc_chars_left"{% if S_TOPIC_DESC_REQUIRED %} aria-required="true"{% endif %} data-max-chars="{{ TOPIC_DESC_MAX_CHARS }}" data-chars-left-text="{{ lang('TOPIC_DESC_CHARS_LEFT')|e('html_attr') }}" />
-				<br /><span class="explain" id="topic_desc_chars_left">{{ lang('TOPIC_DESC_CHARS_LEFT', TOPIC_DESC_CHARS_LEFT) }}</span>
-				<span class="sr-only" id="topic_desc_chars_left_status" aria-live="polite"></span>
+				<input type="text" name="topic_desc" id="topic_desc" size="45" maxlength="{{ TOPIC_DESC_MAX_CHARS }}" tabindex="2" value="{{ TOPIC_DESC }}" class="inputbox autowidth" aria-describedby="topic_desc_chars_status"{% if S_TOPIC_DESC_REQUIRED %} aria-required="true"{% endif %} data-max-chars="{{ TOPIC_DESC_MAX_CHARS }}" />
+				<span class="topic-desc-counter{% if TOPIC_DESC_CHARS_USED >= TOPIC_DESC_MAX_CHARS %} topic-desc-counter-limit{% endif %}" id="topic_desc_chars_counter" aria-hidden="true">{{ lang('TOPIC_CHARS_COUNT', TOPIC_DESC_CHARS_USED, TOPIC_DESC_MAX_CHARS) }}</span>
+				<span class="sr-only" id="topic_desc_chars_status" aria-live="polite">{{ lang('TOPIC_CHARS_USED', TOPIC_DESC_CHARS_USED, TOPIC_DESC_MAX_CHARS) }}</span>
 			</dd>
 		</dl>
 {% endif %}

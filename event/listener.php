@@ -226,7 +226,7 @@ class listener implements EventSubscriberInterface
 
 			$page_data['TOPIC_DESC'] = $topic_desc;
 			$page_data['TOPIC_DESC_MAX_CHARS'] = $max_chars;
-			$page_data['TOPIC_DESC_CHARS_LEFT'] = $max_chars - $this->count_typed_chars($topic_desc);
+			$page_data['TOPIC_DESC_CHARS_USED'] = $this->count_typed_chars($topic_desc);
 			$page_data['S_DESC_TOPIC'] = true;
 			$page_data['S_TOPIC_DESC_REQUIRED'] = !empty($this->config['topicdescription_required']);
 		}
