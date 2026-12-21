@@ -1,9 +1,10 @@
 /**
- * Topic description: show how many characters are left while typing, for the
- * topic description and for the topic title.
+ * Topic description: show a "used / max" character counter beside the topic
+ * description and the topic title while typing.
  *
- * The visible count updates on every key. Screen readers get the count
- * through a polite live region only after typing pauses, so they are not
+ * The visible count updates on every key and is hidden from screen readers.
+ * Screen readers get the count in words ("12 of 200 characters used") through
+ * a polite live region, updated only after typing pauses, so they are not
  * interrupted on each keystroke.
  */
 (function () {
@@ -20,28 +21,41 @@
 	}
 
 	/**
-	 * Keep a characters-left counter in step with a text field.
+	 * Fill a language string that has %1$d (characters used) and %2$d (limit).
 	 *
-	 * @param {HTMLInputElement} input    Field being typed in
-	 * @param {HTMLElement}      counter  Visible count
-	 * @param {HTMLElement|null} status   Polite live region for screen readers
-	 * @param {number}           maxChars Most characters allowed
-	 * @param {string}           template Text with %d for the number left
+	 * @param {string} template Language string
+	 * @param {number} used     Characters typed
+	 * @param {number} maxChars Most characters allowed
+	 * @returns {string}
 	 */
-	function attachCounter(input, counter, status, maxChars, template) {
+	function formatCount(template, used, maxChars) {
+		return template.replace('%1$d', String(used)).replace('%2$d', String(maxChars));
+	}
+
+	/**
+	 * Keep a "used / max" counter in step with a text field.
+	 *
+	 * @param {HTMLInputElement} input     Field being typed in
+	 * @param {HTMLElement}      counter   Visible count
+	 * @param {HTMLElement}      status    Polite live region for screen readers
+	 * @param {number}           maxChars  Most characters allowed
+	 * @param {string}           countText Visible text, e.g. "%1$d / %2$d"
+	 * @param {string}           usedText  Spoken text, e.g. "%1$d of %2$d characters used"
+	 * @returns {function} Updates the counter now
+	 */
+	function attachCounter(input, counter, status, maxChars, countText, usedText) {
 		var announceTimer = null;
 
 		function update() {
-			var text = template.replace('%d', String(maxChars - countChars(input.value)));
+			var used = countChars(input.value);
 
-			counter.textContent = text;
+			counter.textContent = formatCount(countText, used, maxChars);
+			counter.classList.toggle('topic-desc-counter-limit', used >= maxChars);
 
-			if (status) {
-				clearTimeout(announceTimer);
-				announceTimer = setTimeout(function () {
-					status.textContent = text;
-				}, 1000);
-			}
+			clearTimeout(announceTimer);
+			announceTimer = setTimeout(function () {
+				status.textContent = formatCount(usedText, used, maxChars);
+			}, 1000);
 		}
 
 		input.addEventListener('input', update);
@@ -49,24 +63,29 @@
 		return update;
 	}
 
-	// Topic description: the counter and its text come from the template.
-	var descInput = document.getElementById('topic_desc');
-	var descCounter = document.getElementById('topic_desc_chars_left');
+	var texts = document.getElementById('topic_chars_counter_data');
+	var countText = texts ? texts.getAttribute('data-count-text') : '%1$d / %2$d';
+	var usedText = texts ? texts.getAttribute('data-used-text') : '%1$d / %2$d';
 
-	if (descInput && descCounter) {
+	// Topic description: the counter and its live region come from the template.
+	var descInput = document.getElementById('topic_desc');
+	var descCounter = document.getElementById('topic_desc_chars_counter');
+	var descStatus = document.getElementById('topic_desc_chars_status');
+
+	if (descInput && descCounter && descStatus) {
 		attachCounter(
 			descInput,
 			descCounter,
-			document.getElementById('topic_desc_chars_left_status'),
+			descStatus,
 			parseInt(descInput.getAttribute('data-max-chars'), 10),
-			descInput.getAttribute('data-chars-left-text') || '%d'
+			countText,
+			usedText
 		);
 	}
 
-	// Topic title: phpBB's own field, so the counter is added after it here.
+	// Topic title: phpBB's own field, so the counter is added beside it here.
 	// Its limit is the field's own maxlength (120 for a new topic).
 	var titleInput = document.getElementById('subject');
-	var titleData = document.getElementById('topic_title_chars_left_data');
 	var titleMax = titleInput ? titleInput.maxLength : -1;
 
 	// Custom Topic Title Length (vinny/customtitlelength) changes the title limit
@@ -80,28 +99,30 @@
 			: parseInt(customLength.getAttribute('data-customtitlelength-max'), 10);
 	}
 
-	if (titleInput && titleData && titleMax > 0) {
+	if (titleInput && texts && titleMax > 0) {
 		var titleCounter = document.createElement('span');
 		var titleStatus = document.createElement('span');
 		var describedBy = titleInput.getAttribute('aria-describedby');
 
-		titleCounter.className = 'explain';
-		titleCounter.id = 'topic_title_chars_left';
+		titleCounter.className = 'topic-desc-counter';
+		titleCounter.id = 'topic_title_chars_counter';
+		titleCounter.setAttribute('aria-hidden', 'true');
 		titleStatus.className = 'sr-only';
-		titleStatus.id = 'topic_title_chars_left_status';
+		titleStatus.id = 'topic_title_chars_status';
 		titleStatus.setAttribute('aria-live', 'polite');
+		titleStatus.textContent = formatCount(usedText, countChars(titleInput.value), titleMax);
 
-		titleInput.parentNode.insertBefore(titleStatus, titleInput.nextSibling);
-		titleInput.parentNode.insertBefore(titleCounter, titleInput.nextSibling);
-		titleInput.parentNode.insertBefore(document.createElement('br'), titleInput.nextSibling);
-		titleInput.setAttribute('aria-describedby', describedBy ? describedBy + ' topic_title_chars_left' : 'topic_title_chars_left');
+		titleInput.insertAdjacentElement('afterend', titleStatus);
+		titleInput.insertAdjacentElement('afterend', titleCounter);
+		titleInput.setAttribute('aria-describedby', describedBy ? describedBy + ' topic_title_chars_status' : 'topic_title_chars_status');
 
 		attachCounter(
 			titleInput,
 			titleCounter,
 			titleStatus,
 			titleMax,
-			titleData.getAttribute('data-chars-left-text') || '%d'
+			countText,
+			usedText
 		)();
 	}
 })();

@@ -10,7 +10,7 @@ Lets members add a short description to a topic, shown under its title in topic 
 - The description shows under the topic title in forum topic lists, the topic page, search results shown as topics, and the MCP forum view.
 - A per-forum **Can describe topics** permission decides who can add one.
 - A maximum length and an optional "required" setting in ACP Post settings.
-- Characters-left counters on the posting page for the description and the topic title.
+- "Used / max" character counters beside the description and topic title fields on the posting page.
 
 ## Screenshots
 
@@ -50,7 +50,7 @@ The posting form also shows how many characters are left for the topic title, fo
 
 ## Compatibility
 
-Works with [Custom Topic Title Length](https://github.com/vinny/phpbb-customtitlelength) by vinny. With both installed, the title's "Characters left" counter uses that extension's title limit. When that extension's own counter is turned on, Topic Description does not add a second one. Tested together on phpBB 3.3.20.
+Works with [Custom Topic Title Length](https://github.com/vinny/phpbb-customtitlelength) by vinny. With both installed, the title's character counter uses that extension's title limit. When that extension's own counter is turned on, Topic Description does not add a second one. Tested together on phpBB 3.3.20.
 
 ## Updating
 
